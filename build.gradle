@@ -151,8 +151,8 @@ dependencies {
     // compileOnly and the runtime gate (LobbyNpcs.isEligible) keep it from ever
     // loading here on its own; the JUnit suite needs it at test runtime for the
     // pure bridge tests.
-    compileOnly 'org.bitwisemadness.infinitedungeonapi:infinite_dungeon_api:1.0.0-alpha.19'
-    testImplementation 'org.bitwisemadness.infinitedungeonapi:infinite_dungeon_api:1.0.0-alpha.19'
+    compileOnly 'org.bitwisemadness.infinitedungeonapi:infinite_dungeon_api:neoforge-1.21.1-1.0.0-alpha.25'
+    testImplementation 'org.bitwisemadness.infinitedungeonapi:infinite_dungeon_api:neoforge-1.21.1-1.0.0-alpha.25'
 }
 
 test {
@@ -208,6 +208,7 @@ publishing {
         register('mavenJava', MavenPublication) {
             from components.java
             artifactId = mod_id
+            version = "${loader}-${mc}-${property('mod_version')}"
             pom {
                 name = mod_name
                 description = mod_description
