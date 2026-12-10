@@ -15,7 +15,7 @@ plugins {
 // PowerShell note applies only to file writes, not Gradle property
 // resolution). mod_license and mod_version stay in gradle.properties.
 def identityProps = new Properties()
-def identityFile = file('identity.properties')
+def identityFile = rootProject.file('identity.properties')
 if (identityFile.exists()) {
     identityFile.withInputStream { identityProps.load(it) }
     ext.mod_id = identityProps.getProperty('mod_id')
@@ -25,6 +25,9 @@ if (identityFile.exists()) {
     ext.mod_description = identityProps.getProperty('mod_description')
 }
 
+def loader = property('loader_id')
+def mc = property('minecraft_version')
+
 version = mod_version
 group = mod_group_id
 
@@ -32,7 +35,7 @@ base {
     // The loader-line jar name (agents/AGENTS.md): the jar is
     // <mod_id>-neoforge-<mc_version>-<version>.jar, and release.yml derives
     // the same line from gradle.properties for the release tag.
-    archivesName = mod_id + '-neoforge-' + minecraft_version
+    archivesName = "${property('mod_id')}-${loader}-${mc}"
 }
 
 java {
@@ -97,10 +100,14 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
+            pack_format            : pack_format,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
-    from 'src/main/templates'
+    from rootProject.file("src/main/templates/${loader}")
+    from(rootProject.file('src/main/templates')) {
+        include 'pack.mcmeta'
+    }
     into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 // Feed the generated metadata in as a resource dir; passing the task provider
@@ -158,6 +165,7 @@ test {
 // "All N required tests passed :)" when every required test succeeds. Keep
 // expectedTests in sync with the @GameTest methods in src/gametest.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    it.timeout = java.time.Duration.ofMinutes(6)
     def expectedTests = 9
     doLast {
         def log = file('run/logs/latest.log')
@@ -234,7 +242,7 @@ publishing {
 spotbugs {
     effort = com.github.spotbugs.snom.Effort.MAX
     // Shared EI_EXPOSE_REP/EI_EXPOSE_REP2 exclusions; scope rule in the file.
-    excludeFilter = file('config/spotbugs-exclude.xml')
+    excludeFilter = rootProject.file('config/spotbugs-exclude.xml')
 }
 
 spotbugsTest {
@@ -251,7 +259,7 @@ spotbugsMain {
 
 checkstyle {
     toolVersion = '10.21.0'
-    configFile = file('config/checkstyle/checkstyle.xml')
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
     maxWarnings = 0
 }
 
